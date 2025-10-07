@@ -14,23 +14,36 @@ export default function ApprovalBasicInfo({ isSubmitted, onSubmit }) {
     statusCode: "TMP",
   });
 
-  // ✅ 등록 모드: nextNum 불러오기
+  // ✅ 로그인 후 자동 임시글 불러오기
   useEffect(() => {
-    if (!num) {
-      const fetchNextNum = async () => {
+    if (user && !num) {
+      const fetchDraft = async () => {
         try {
-          const res = await fetch("http://localhost:8080/api/approval/nextNum");
-          const data = await res.json();
-          setForm((prev) => ({
-            ...prev,
-            num: data.nextNum,
-            writerId: user?.userId || "",
-          }));
+          const res = await fetch(
+            `http://localhost:8080/api/approval/draft/${user.userId}`
+          );
+
+          if (res.status === 200) {
+            const data = await res.json();
+            console.log("임시글 불러옴:", data);
+            setForm(data); // ✅ 기존 임시글로 폼 채우기
+          } else if (res.status === 204) {
+            // 임시글 없음 → nextNum 불러오기
+            const next = await fetch(
+              "http://localhost:8080/api/approval/nextNum"
+            );
+            const numData = await next.json();
+            setForm((prev) => ({
+              ...prev,
+              num: numData.nextNum,
+              writerId: user.userId,
+            }));
+          }
         } catch (err) {
-          console.error("번호 불러오기 실패:", err);
+          console.error("임시글 불러오기 실패:", err);
         }
       };
-      fetchNextNum();
+      fetchDraft();
     }
   }, [user, num]);
 
@@ -58,12 +71,24 @@ export default function ApprovalBasicInfo({ isSubmitted, onSubmit }) {
 
   // ✅ 임시저장
   const handleTempSave = async () => {
-    const res = await fetch("http://localhost:8080/api/approval/insert", {
-      method: "POST",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ ...form, statusCode: "TMP" }),
-    });
-    res.ok ? alert("임시저장 완료") : alert("임시저장 실패");
+    try {
+      const res = await fetch("http://localhost:8080/api/approval/insert", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ ...form, statusCode: "TMP" }),
+      });
+      const data = await res.json();
+
+      if (res.ok && data.success) {
+        alert("임시저장 완료");
+        // ✅ 저장된 글 번호로 다시 세팅 (화면 유지)
+        setForm((prev) => ({ ...prev, num: data.num }));
+      } else {
+        alert("임시저장 실패");
+      }
+    } catch (err) {
+      console.error("임시저장 오류:", err);
+    }
   };
 
   // ✅ 결재요청
