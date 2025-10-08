@@ -14,12 +14,13 @@ export function ApprovalList() {
   const fetchApprovals = async (page = 1) => {
     try {
       const res = await fetch(
-        `http://localhost:8080/api/approval/list?page=${page}&size=${pageSize}`
+        `http://localhost:8080/api/approval/list?page=${page}&size=${pageSize}`,
+        { credentials: "include" } // ✅ 세션 쿠키 포함
       );
       const data = await res.json();
-      setApprovals(data.list || []);
-      setTotalPages(data.totalPages);
-      setCurrentPage(data.currentPage);
+      // ✅ 백엔드 key에 맞게 수정
+      setApprovals(data.approvals || []);
+      setTotalPages(Math.ceil((data.totalCount || 0) / pageSize));
     } catch (err) {
       console.error("결재목록 불러오기 실패:", err);
     }

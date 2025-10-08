@@ -20,7 +20,8 @@ export default function ApprovalBasicInfo({ isSubmitted, onSubmit }) {
       const fetchDraft = async () => {
         try {
           const res = await fetch(
-            `http://localhost:8080/api/approval/draft/${user.userId}`
+            `http://localhost:8080/api/approval/draft/${user.userId}`,
+            { credentials: "include" }
           );
 
           if (res.status === 200) {
@@ -30,7 +31,8 @@ export default function ApprovalBasicInfo({ isSubmitted, onSubmit }) {
           } else if (res.status === 204) {
             // 임시글 없음 → nextNum 불러오기
             const next = await fetch(
-              "http://localhost:8080/api/approval/nextNum"
+              "http://localhost:8080/api/approval/nextNum",
+              { credentials: "include" }
             );
             const numData = await next.json();
             setForm((prev) => ({
@@ -52,7 +54,9 @@ export default function ApprovalBasicInfo({ isSubmitted, onSubmit }) {
     if (num) {
       const fetchDetail = async () => {
         try {
-          const res = await fetch(`http://localhost:8080/api/approval/${num}`);
+          const res = await fetch(`http://localhost:8080/api/approval/${num}`, {
+            credentials: "include",
+          });
           const data = await res.json();
           setForm(data);
         } catch (err) {
@@ -75,6 +79,7 @@ export default function ApprovalBasicInfo({ isSubmitted, onSubmit }) {
       const res = await fetch("http://localhost:8080/api/approval/insert", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
+        credentials: "include",
         body: JSON.stringify({ ...form, statusCode: "TMP" }),
       });
       const data = await res.json();
@@ -96,6 +101,7 @@ export default function ApprovalBasicInfo({ isSubmitted, onSubmit }) {
     const res = await fetch("http://localhost:8080/api/approval/insert", {
       method: "POST",
       headers: { "Content-Type": "application/json" },
+      credentials: "include",
       body: JSON.stringify({ ...form, statusCode: "PND" }),
     });
     res.ok ? alert("결재요청 완료") : alert("결재요청 실패");
@@ -105,7 +111,7 @@ export default function ApprovalBasicInfo({ isSubmitted, onSubmit }) {
   const handleApprove = async () => {
     const res = await fetch(
       `http://localhost:8080/api/approval/${form.num}/status/APR`,
-      { method: "PUT" }
+      { method: "PUT", credentials: "include" }
     );
     res.ok ? alert("결재 승인 완료") : alert("결재 승인 실패");
   };
@@ -114,7 +120,7 @@ export default function ApprovalBasicInfo({ isSubmitted, onSubmit }) {
   const handleReject = async () => {
     const res = await fetch(
       `http://localhost:8080/api/approval/${form.num}/status/REJ`,
-      { method: "PUT" }
+      { method: "PUT", credentials: "include" }
     );
     res.ok ? alert("반려 완료") : alert("반려 실패");
   };
