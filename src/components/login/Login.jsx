@@ -1,13 +1,13 @@
 import { useState } from "react";
-import { useAuth } from "../../hooks/useAuth"; // ✅ 추가
+import { useAuth } from "../../hooks/useAuth";
 
 export function Login({ onClose }) {
-  const { login } = useAuth(); // ✅ AuthProvider의 login 함수 가져오기
+  const { login } = useAuth(); // AuthProvider의 login 함수 가져오기
   const [userName, setUserName] = useState("");
   const [password, setPassword] = useState("");
 
   const handleLogin = async () => {
-    // ✅ 1️⃣ 프론트 입력값 검증
+    // 프론트 입력값 검증
     if (!userName.trim() || !password.trim()) {
       alert("아이디와 비밀번호를 모두 입력해주세요.");
       return;
@@ -20,7 +20,7 @@ export function Login({ onClose }) {
 
     try {
       await login({ userName, password });
-      onClose(); // ✅ 로그인 성공 시 모달 닫기
+      onClose(); // 로그인 성공 시 모달 닫기
     } catch (err) {
       alert("로그인 실패: " + err.message);
     }

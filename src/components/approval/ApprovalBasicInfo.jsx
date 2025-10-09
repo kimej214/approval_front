@@ -5,7 +5,7 @@ import { useAuth } from "../../hooks/useAuth";
 export default function ApprovalBasicInfo({ isSubmitted, onSubmit }) {
   const { user } = useAuth();
   const navigate = useNavigate();
-  const { num } = useParams(); // ✅ /approvalDetail/:num 형태에서 num 가져오기
+  const { num } = useParams(); // approvalDetail/:num 형태에서 num 가져오기
   const [form, setForm] = useState({
     num: "",
     writerId: "",
@@ -14,7 +14,7 @@ export default function ApprovalBasicInfo({ isSubmitted, onSubmit }) {
     statusCode: "TMP",
   });
 
-  // ✅ 로그인 후 자동 임시글 불러오기
+  // 로그인 후 자동 임시글 불러오기
   useEffect(() => {
     if (user && !num) {
       const fetchDraft = async () => {
@@ -27,12 +27,12 @@ export default function ApprovalBasicInfo({ isSubmitted, onSubmit }) {
           if (res.status === 200) {
             const data = await res.json();
             console.log("임시글 불러옴:", data);
-            setForm(data); // ✅ 기존 임시글로 폼 채우기
+            setForm(data); // 기존 임시글로 폼 채우기
           } else if (res.status === 204) {
             // 임시글 없음 → nextNum 불러오기
             const next = await fetch(
               "http://localhost:8080/api/approval/nextNum",
-              { credentials: "include" }
+              {}
             );
             const numData = await next.json();
             setForm((prev) => ({
@@ -49,7 +49,7 @@ export default function ApprovalBasicInfo({ isSubmitted, onSubmit }) {
     }
   }, [user, num]);
 
-  // ✅ 상세 모드: 기존 글 불러오기
+  // 상세 모드: 기존 글 불러오기
   useEffect(() => {
     if (num) {
       const fetchDetail = async () => {
@@ -67,13 +67,13 @@ export default function ApprovalBasicInfo({ isSubmitted, onSubmit }) {
     }
   }, [num]);
 
-  // ✅ 입력 변경 핸들러
+  // 입력 변경 핸들러
   const handleChange = (e) => {
     const { name, value } = e.target;
     setForm((prev) => ({ ...prev, [name]: value }));
   };
 
-  // ✅ 임시저장
+  // 임시저장
   const handleTempSave = async () => {
     try {
       const res = await fetch("http://localhost:8080/api/approval/insert", {
@@ -86,7 +86,7 @@ export default function ApprovalBasicInfo({ isSubmitted, onSubmit }) {
 
       if (res.ok && data.success) {
         alert("임시저장 완료");
-        // ✅ 저장된 글 번호로 다시 세팅 (화면 유지)
+        // 저장된 글 번호로 다시 세팅 (화면 유지)
         setForm((prev) => ({ ...prev, num: data.num }));
       } else {
         alert("임시저장 실패");
@@ -96,7 +96,7 @@ export default function ApprovalBasicInfo({ isSubmitted, onSubmit }) {
     }
   };
 
-  // ✅ 결재요청
+  // 결재요청
   const handleSubmit = async () => {
     const res = await fetch("http://localhost:8080/api/approval/insert", {
       method: "POST",
@@ -107,7 +107,7 @@ export default function ApprovalBasicInfo({ isSubmitted, onSubmit }) {
     res.ok ? alert("결재요청 완료") : alert("결재요청 실패");
   };
 
-  // ✅ 결재 승인
+  // 결재 승인
   const handleApprove = async () => {
     const res = await fetch(
       `http://localhost:8080/api/approval/${form.num}/status/APR`,
@@ -116,7 +116,7 @@ export default function ApprovalBasicInfo({ isSubmitted, onSubmit }) {
     res.ok ? alert("결재 승인 완료") : alert("결재 승인 실패");
   };
 
-  // ✅ 반려
+  // 반려
   const handleReject = async () => {
     const res = await fetch(
       `http://localhost:8080/api/approval/${form.num}/status/REJ`,
@@ -125,7 +125,7 @@ export default function ApprovalBasicInfo({ isSubmitted, onSubmit }) {
     res.ok ? alert("반려 완료") : alert("반려 실패");
   };
 
-  // ✅ 취소 (목록으로 이동)
+  // 취소 (목록으로 이동)
   const handleCancel = () => {
     if (window.confirm("작성 중인 내용을 취소하시겠습니까?")) {
       navigate("/approvalList");

@@ -9,7 +9,7 @@ import ApprovalBasicInfo from "./components/approval/ApprovalBasicInfo";
 
 function App() {
   const [showLogin, setShowLogin] = useState(false);
-  const { isAuth, logout } = useAuth(); // ✅ 로그아웃 버튼도 연결 가능
+  const { isAuth, logout } = useAuth(); // 로그아웃 버튼도 연결 가능
 
   return (
     <div>
@@ -47,7 +47,7 @@ function App() {
           element={isAuth ? <ApprovalForm /> : <Navigate to="/" />}
         />
 
-        {/* ✅ 상세 보기 라우트 추가 */}
+        {/* 상세 보기 라우트 추가 */}
         <Route
           path="/approvalDetail/:num"
           element={isAuth ? <ApprovalForm /> : <Navigate to="/" />}

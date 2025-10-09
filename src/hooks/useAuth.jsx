@@ -10,7 +10,7 @@ export function AuthProvider({ children }) {
   useEffect(() => {
     fetch("http://localhost:8080/api/auth/me", {
       method: "GET",
-      credentials: "include", // ✅ 세션 쿠키 포함
+      credentials: "include", // 세션 쿠키 포함
     })
       .then((res) => {
         if (!res.ok) throw new Error("세션 없음");
@@ -31,7 +31,7 @@ export function AuthProvider({ children }) {
     const res = await fetch("http://localhost:8080/api/auth/login", {
       method: "POST",
       headers: { "Content-Type": "application/json" },
-      credentials: "include", // ✅ 로그인 시에도 쿠키 저장
+      credentials: "include", // 로그인 시에도 쿠키 저장
       body: JSON.stringify(credentials),
     });
 
@@ -46,7 +46,7 @@ export function AuthProvider({ children }) {
   const logout = async () => {
     await fetch("http://localhost:8080/api/auth/logout", {
       method: "POST",
-      credentials: "include", // ✅ 세션 쿠키 포함해서 요청
+      credentials: "include", // 세션 쿠키 포함해서 요청
     });
 
     setIsAuth(false);

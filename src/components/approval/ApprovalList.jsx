@@ -8,19 +8,20 @@ export function ApprovalList() {
   const [currentPage, setCurrentPage] = useState(1);
   const [totalPages, setTotalPages] = useState(1);
   const pageSize = 10;
-  const blockSize = 10; // ✅ 블록 크기 선언
+  const blockSize = 10; // 블록 크기 선언
   const navigate = useNavigate();
 
   const fetchApprovals = async (page = 1) => {
     try {
       const res = await fetch(
         `http://localhost:8080/api/approval/list?page=${page}&size=${pageSize}`,
-        { credentials: "include" } // ✅ 세션 쿠키 포함
+        { credentials: "include" } // 세션 쿠키 포함
       );
       const data = await res.json();
-      // ✅ 백엔드 key에 맞게 수정
-      setApprovals(data.approvals || []);
-      setTotalPages(Math.ceil((data.totalCount || 0) / pageSize));
+      // 이제 data 자체가 배열
+      setApprovals(data);
+      // totalCount는 백엔드에서 안 보내므로 계산하지 않음 (필요 시 따로 API)
+      setTotalPages(1);
     } catch (err) {
       console.error("결재목록 불러오기 실패:", err);
     }
@@ -35,15 +36,15 @@ export function ApprovalList() {
     setCurrentPage(page);
   };
 
-  // ✅ 여기서 blockStart, blockEnd 계산
+  // 여기서 blockStart, blockEnd 계산
   const blockStart = Math.floor((currentPage - 1) / blockSize) * blockSize + 1;
   const blockEnd = Math.min(blockStart + blockSize - 1, totalPages);
 
   // -------------------------------
-  // ✅ JSX return (blockStart 정의된 이후)
+  // JSX return (blockStart 정의된 이후)
   // -------------------------------
 
-  // ✅ 글 클릭 시 이동
+  // 글 클릭 시 이동
   const handleRowClick = (num) => {
     navigate(`/approvalDetail/${num}`);
   };
@@ -97,7 +98,7 @@ export function ApprovalList() {
                 <td className="px-4 py-3">{a.regDate || "-"}</td>
                 <td className="px-4 py-3">{a.apprDate || "-"}</td>
                 <td className="px-4 py-3">{a.approverId || "-"}</td>
-                <td className="px-4 py-3">{a.statusCode || "-"}</td>
+                <td className="px-4 py-3">{a.statusName || "-"}</td>
               </tr>
             ))}
           </tbody>

@@ -6,7 +6,7 @@ import { useParams } from "react-router-dom";
 
 export default function ApprovalForm() {
   const [isSubmitted, setIsSubmitted] = useState(false);
-  const { num } = useParams(); // ✅ URL 파라미터
+  const { num } = useParams(); // URL 파라미터
   const isDetail = !!num; // 상세 모드 여부
 
   return (
@@ -15,16 +15,16 @@ export default function ApprovalForm() {
         {isDetail ? "결재 처리" : "결재 등록"}
       </h1>
 
-      {/* ✅ 상세 모드에서만 결재 상태 표시 */}
+      {/* 상세 모드에서만 결재 상태 표시 */}
       {isDetail && <ApprovalStatusTable />}
 
-      {/* ✅ 기본 정보 입력 */}
+      {/* 기본 정보 입력 */}
       <ApprovalBasicInfo
         isSubmitted={isSubmitted}
         onSubmit={() => setIsSubmitted(true)}
       />
 
-      {/* ✅ 문서상태: 등록/상세 공통 표시 */}
+      {/* 문서상태: 등록/상세 공통 표시 */}
       <ApprovalHistory />
     </div>
   );
