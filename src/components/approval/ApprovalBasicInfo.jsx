@@ -96,33 +96,69 @@ export default function ApprovalBasicInfo({ isSubmitted, onSubmit }) {
     }
   };
 
-  // 결재요청
+  // 결재요청 (TMP → PND 업데이트)
   const handleSubmit = async () => {
-    const res = await fetch("http://localhost:8080/api/approval/insert", {
-      method: "POST",
-      headers: { "Content-Type": "application/json" },
-      credentials: "include",
-      body: JSON.stringify({ ...form, statusCode: "PND" }),
-    });
-    res.ok ? alert("결재요청 완료") : alert("결재요청 실패");
+    try {
+      const res = await fetch("http://localhost:8080/api/approval/submit", {
+        method: "POST",
+        credentials: "include",
+      });
+      const data = await res.json();
+
+      if (res.ok && data.success) {
+        alert("결재요청되었습니다.");
+        // 결재요청 완료 후 상세화면으로 이동
+        navigate(`/approvalDetail/${data.num}`);
+      } else {
+        alert(data.message || "결재요청 실패");
+      }
+    } catch (err) {
+      console.error("결재요청 오류:", err);
+    }
   };
 
   // 결재 승인
   const handleApprove = async () => {
-    const res = await fetch(
-      `http://localhost:8080/api/approval/${form.num}/status/APR`,
-      { method: "PUT", credentials: "include" }
-    );
-    res.ok ? alert("결재 승인 완료") : alert("결재 승인 실패");
+    try {
+      const res = await fetch(
+        `http://localhost:8080/api/approval/${form.num}/status/APR`,
+        { method: "PUT", credentials: "include" }
+      );
+      const data = await res.json();
+
+      if (res.ok && data.success) {
+        if (data.appliedStatus === "APR") {
+          alert("결재 요청되었습니다."); // 중간결재자
+        } else if (data.appliedStatus === "CMP") {
+          alert("결재 승인이 완료되었습니다."); // 최종결재자
+        } else {
+          alert(`결재 상태: ${data.appliedStatus}`);
+        }
+      } else {
+        alert("결재 처리 실패");
+      }
+    } catch (err) {
+      console.error("결재 승인 오류:", err);
+    }
   };
 
   // 반려
   const handleReject = async () => {
-    const res = await fetch(
-      `http://localhost:8080/api/approval/${form.num}/status/REJ`,
-      { method: "PUT", credentials: "include" }
-    );
-    res.ok ? alert("반려 완료") : alert("반려 실패");
+    try {
+      const res = await fetch(
+        `http://localhost:8080/api/approval/${form.num}/status/REJ`,
+        { method: "PUT", credentials: "include" }
+      );
+      const data = await res.json();
+
+      if (res.ok && data.success) {
+        alert("결재 문서가 반려되었습니다.");
+      } else {
+        alert("반려 처리 실패");
+      }
+    } catch (err) {
+      console.error("반려 오류:", err);
+    }
   };
 
   // 취소 (목록으로 이동)
@@ -155,7 +191,7 @@ export default function ApprovalBasicInfo({ isSubmitted, onSubmit }) {
           <label className="w-28 text-sm text-stone-600">작성자</label>
           <input
             type="text"
-            value={form.writerId || user?.username || ""}
+            value={user?.username || ""}
             disabled
             className="w-full rounded-lg border border-stone-300 bg-stone-100 px-3 py-2 text-sm"
           />
