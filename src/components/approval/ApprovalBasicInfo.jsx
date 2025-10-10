@@ -2,7 +2,7 @@ import { useEffect, useState } from "react";
 import { useParams, useNavigate } from "react-router-dom";
 import { useAuth } from "../../hooks/useAuth";
 
-export default function ApprovalBasicInfo({ isSubmitted, onSubmit }) {
+export default function ApprovalBasicInfo({ setHistory }) {
   const { user } = useAuth();
   const navigate = useNavigate();
   const { num } = useParams(); // approvalDetail/:num 형태에서 num 가져오기
@@ -106,7 +106,8 @@ export default function ApprovalBasicInfo({ isSubmitted, onSubmit }) {
       const data = await res.json();
 
       if (res.ok && data.success) {
-        alert("결재요청되었습니다.");
+        alert("결재 요청되었습니다.");
+
         // 결재요청 완료 후 상세화면으로 이동
         navigate(`/approvalDetail/${data.num}`);
       } else {
@@ -117,7 +118,7 @@ export default function ApprovalBasicInfo({ isSubmitted, onSubmit }) {
     }
   };
 
-  // 결재 승인
+  // 결재 승인 + 히스토리 즉시 갱신
   const handleApprove = async () => {
     try {
       const res = await fetch(
@@ -127,15 +128,30 @@ export default function ApprovalBasicInfo({ isSubmitted, onSubmit }) {
       const data = await res.json();
 
       if (res.ok && data.success) {
-        if (data.appliedStatus === "APR") {
-          alert("결재 요청되었습니다."); // 중간결재자
-        } else if (data.appliedStatus === "CMP") {
-          alert("결재 승인이 완료되었습니다."); // 최종결재자
+        const status = data.appliedStatus; // 백엔드에서 반환한 nextStatus
+
+        if (status === "PND") {
+          alert("결재 요청이 완료되었습니다."); // 사원·대리
+        } else if (status === "APR") {
+          alert("중간 결재 승인이 완료되었습니다."); // 과장
+        } else if (status === "CMP") {
+          alert("최종 결재 승인이 완료되었습니다."); // 부장
+        } else if (status === "REJ") {
+          alert("문서가 반려되었습니다."); // 반려
         } else {
-          alert(`결재 상태: ${data.appliedStatus}`);
+          alert("결재 상태를 확인할 수 없습니다.");
         }
-      } else {
-        alert("결재 처리 실패");
+
+        // 히스토리 즉시 갱신
+        const historyRes = await fetch(
+          `http://localhost:8080/api/approval/${form.num}/history`,
+          { credentials: "include" }
+        );
+        const historyData = await historyRes.json();
+
+        // setHistory가 ApprovalBasicInfo엔 없음
+        // 따라서 → 상위(ApprovalForm)에서 상태를 관리하도록 구조 변경
+        setHistory(historyData);
       }
     } catch (err) {
       console.error("결재 승인 오류:", err);
@@ -153,6 +169,14 @@ export default function ApprovalBasicInfo({ isSubmitted, onSubmit }) {
 
       if (res.ok && data.success) {
         alert("결재 문서가 반려되었습니다.");
+
+        // 반려 후 즉시 히스토리 새로고침
+        const historyRes = await fetch(
+          `http://localhost:8080/api/approval/${form.num}/history`,
+          { credentials: "include" }
+        );
+        const historyData = await historyRes.json();
+        setHistory(historyData);
       } else {
         alert("반려 처리 실패");
       }

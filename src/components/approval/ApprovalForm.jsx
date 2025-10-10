@@ -5,7 +5,7 @@ import ApprovalHistory from "./ApprovalHistory";
 import { useParams } from "react-router-dom";
 
 export default function ApprovalForm() {
-  const [isSubmitted, setIsSubmitted] = useState(false);
+  const [history, setHistory] = useState([]); // 히스토리 상태 상위에서 관리
   const { num } = useParams(); // URL 파라미터
   const isDetail = !!num; // 상세 모드 여부
 
@@ -18,14 +18,11 @@ export default function ApprovalForm() {
       {/* 상세 모드에서만 결재 상태 표시 */}
       {isDetail && <ApprovalStatusTable />}
 
-      {/* 기본 정보 입력 */}
-      <ApprovalBasicInfo
-        isSubmitted={isSubmitted}
-        onSubmit={() => setIsSubmitted(true)}
-      />
+      {/* 기본 정보 입력 (결재·반려 시 히스토리 갱신 위해 setHistory 전달) */}
+      <ApprovalBasicInfo setHistory={setHistory} />
 
       {/* 문서상태: 등록/상세 공통 표시 */}
-      <ApprovalHistory />
+      <ApprovalHistory history={history} />
     </div>
   );
 }
