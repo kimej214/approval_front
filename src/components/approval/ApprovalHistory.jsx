@@ -58,11 +58,11 @@ export default function ApprovalStatusTable({ history: externalHistory }) {
               </tr>
             ) : (
               history.map((h) => (
-                <tr key={h.his_num}>
-                  <td className="border px-4 py-2">{h.his_num}</td>
-                  <td className="border px-4 py-2">{h.proc_id}</td>
-                  <td className="border px-4 py-2">{h.position_cd}</td>
-                  <td className="border px-4 py-2">{h.status_code}</td>
+                <tr key={h.hisNum}>
+                  <td className="border px-4 py-2">{h.hisNum}</td>
+                  <td className="border px-4 py-2">{h.procId}</td>
+                  <td className="border px-4 py-2">{h.positionCd}</td>
+                  <td className="border px-4 py-2">{h.statusName}</td>
                 </tr>
               ))
             )}

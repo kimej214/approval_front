@@ -19,9 +19,8 @@ export function ApprovalList() {
       );
       const data = await res.json();
       // 이제 data 자체가 배열
-      setApprovals(data);
-      // totalCount는 백엔드에서 안 보내므로 계산하지 않음 (필요 시 따로 API)
-      setTotalPages(1);
+      setApprovals(data.approvals || []); // 배열만 추출
+      setTotalPages(data.totalPages || 1); // 페이지 정보 반영
     } catch (err) {
       console.error("결재목록 불러오기 실패:", err);
     }
@@ -39,10 +38,6 @@ export function ApprovalList() {
   // 여기서 blockStart, blockEnd 계산
   const blockStart = Math.floor((currentPage - 1) / blockSize) * blockSize + 1;
   const blockEnd = Math.min(blockStart + blockSize - 1, totalPages);
-
-  // -------------------------------
-  // JSX return (blockStart 정의된 이후)
-  // -------------------------------
 
   // 글 클릭 시 이동
   const handleRowClick = (num) => {
