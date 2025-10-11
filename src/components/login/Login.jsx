@@ -18,11 +18,20 @@ export function Login({ onClose }) {
       return;
     }
 
+    if (userName.length > 30 || password.length > 100) {
+      alert("입력값이 너무 깁니다. 다시 확인해주세요.");
+      return;
+    }
+
     try {
       await login({ userName, password });
       onClose(); // 로그인 성공 시 모달 닫기
     } catch (err) {
-      alert("로그인 실패: " + err.message);
+      if (err.message.includes("Failed to fetch")) {
+        alert("서버와의 연결이 원활하지 않습니다.");
+      } else {
+        alert("로그인 실패: " + err.message);
+      }
     }
   };
 
